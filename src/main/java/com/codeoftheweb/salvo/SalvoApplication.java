@@ -8,11 +8,12 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
-import org.springframework.security.config.annotation.authentication.configuration.GlobalAuthenticationConfigurerAdapter;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -22,9 +23,9 @@ import org.springframework.security.web.WebAttributes;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 import org.w3c.dom.stylesheets.LinkStyle;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.util.*;
 
 @SpringBootApplication
@@ -125,63 +126,54 @@ public class SalvoApplication {
 }
 
 @Configuration
-class WebSecurityConfiguration extends GlobalAuthenticationConfigurerAdapter {
-	@Autowired
-	PlayerRepository playerRepository;
-	@Autowired
-	PasswordEncoder passwordEncoder;
-	@Override
-	public void init(AuthenticationManagerBuilder auth) throws Exception {
-		auth.userDetailsService(inputName ->{
-			Player player = playerRepository.findByUserName(inputName);
-			if(player != null){
-				return new User(player.getUserName(), player.getPassword(),
-				AuthorityUtils.createAuthorityList("USER"));
-			}else{
-				throw new UsernameNotFoundException("unknown user: " + inputName);
+class WebSecurityConfiguration {
+	@Bean
+	public UserDetailsService userDetailsService(PlayerRepository playerRepository) {
+		return username -> {
+			Player player = playerRepository.findByUserName(username);
+			if (player != null) {
+				return new User(player.getUserName(), player.getPassword(), AuthorityUtils.createAuthorityList("USER"));
 			}
-		});
+			throw new UsernameNotFoundException("unknown user: " + username);
+		};
+	}
+
+	@Bean
+	public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {
+		return authConfig.getAuthenticationManager();
 	}
 }
 @EnableWebSecurity
 @Configuration
-class WebSecurityConfig extends WebSecurityConfigurerAdapter {
-	protected void configure(HttpSecurity http) throws Exception {
-		http.authorizeRequests()
-				.antMatchers("/rest/**").hasAuthority("ADMIN")
-				.antMatchers("/api/game_view/*", "/api/logout", "/web/game.html*", "/api/games/*/players", "/api/games/players/*/ships", "/api/games/players/*/salvoes").hasAuthority("USER")
-				.antMatchers("/web/grid.html", "/web/grid.png", "/web/placeShipsGrid.html*").hasAuthority("USER")
-				.antMatchers("/web/dist/**").permitAll()
-				.antMatchers("/api/leaderboard").permitAll()
-				.antMatchers("/api/login").permitAll()
-				.antMatchers("/api/games").permitAll()
-				.antMatchers("/api/players").permitAll()
-				.antMatchers("/web/style/**").permitAll()
-				.antMatchers("/web/script/**").permitAll()
-				.antMatchers("/web/games.html").permitAll()
-				.anyRequest().denyAll();
+class WebSecurityConfig {
+	@Bean
+	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+		http.authorizeHttpRequests(auth -> auth
+				.requestMatchers("/rest/**").hasAuthority("ADMIN")
+				.requestMatchers("/api/game_view/*", "/api/logout", "/web/game.html*", "/api/games/*/players", "/api/games/players/*/ships", "/api/games/players/*/salvoes").hasAuthority("USER")
+				.requestMatchers("/web/grid.html", "/web/grid.png", "/web/placeShipsGrid.html*").hasAuthority("USER")
+				.requestMatchers("/web/dist/**", "/api/leaderboard", "/api/login", "/api/games", "/api/players", "/web/style/**", "/web/script/**", "/web/games.html").permitAll()
+				.anyRequest().denyAll()
+		);
 
-		http.formLogin()
+		http.formLogin(form -> form
 				.usernameParameter("username")
 				.passwordParameter("password")
-				.loginPage("/api/login");
+				.loginPage("/api/login")
+				.successHandler((req, res, auth) -> clearAuthenticationAttributes(req))
+				.failureHandler((req, res, exc) -> res.sendError(HttpServletResponse.SC_UNAUTHORIZED))
+		);
 
-		http.logout().logoutUrl("/api/logout");
+		http.logout(logout -> logout
+				.logoutUrl("/api/logout")
+				.logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler())
+		);
 
-		// turn off checking for CSRF tokens
-		http.csrf().disable();
+		http.csrf(csrf -> csrf.disable());
 
-		// if user is not authenticated, just send an authentication failure response
-		http.exceptionHandling().authenticationEntryPoint((req, res, exc) -> res.sendError(HttpServletResponse.SC_UNAUTHORIZED));
+		http.exceptionHandling(ex -> ex.authenticationEntryPoint((req, res, exc) -> res.sendError(HttpServletResponse.SC_UNAUTHORIZED)));
 
-		// if login is successful, just clear the flags asking for authentication
-		http.formLogin().successHandler((req, res, auth) -> clearAuthenticationAttributes(req));
-
-		// if login fails, just send an authentication failure response
-		http.formLogin().failureHandler((req, res, exc) -> res.sendError(HttpServletResponse.SC_UNAUTHORIZED));
-
-		// if logout is successful, just send a success response
-		http.logout().logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler());
+		return http.build();
 	}
 
 	private void clearAuthenticationAttributes(HttpServletRequest request) {

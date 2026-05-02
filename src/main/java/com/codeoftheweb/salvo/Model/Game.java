@@ -2,7 +2,7 @@ package com.codeoftheweb.salvo.Model;
 
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.*;
 
 @Entity
