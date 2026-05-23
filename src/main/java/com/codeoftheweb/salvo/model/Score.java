@@ -1,10 +1,16 @@
-package com.codeoftheweb.salvo.Model;
+package com.codeoftheweb.salvo.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import org.hibernate.annotations.GenericGenerator;
 
-import jakarta.persistence.*;
-import java.util.Date;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -12,25 +18,24 @@ import java.util.Map;
 public class Score {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO, generator = "native")
-    @GenericGenerator(name="native", strategy="native")
     private long id;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name="game_id")
     private Game game;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name="player_id")
     private Player player;
 
-    private Date finishedDate = new Date();
+    private Instant finishedDate = Instant.now();
 
-    private double score;
+    private double playerScore;
 
     public Score(){
     }
     public Score(double score, Game game, Player player){
-        this.score = score;
+        this.playerScore = score;
         this.game = game;
         this.player = player;
     }
@@ -49,17 +54,17 @@ public class Score {
         return player;
     }
 
-    public Date getFinishedDate() {
+    public Instant getFinishedDate() {
         return finishedDate;
     }
 
-    public double getScore() {
-        return score;
+    public double getPlayerScore() {
+        return playerScore;
     }
 
     public Map<String, Object> toDTO(){
         Map<String, Object> dto = new LinkedHashMap<>();
-        dto.put("score", this.getScore());
+        dto.put("score", this.getPlayerScore());
         dto.put("finishDate", this.getFinishedDate());
         return dto;
     }
