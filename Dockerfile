@@ -1,4 +1,4 @@
-FROM gradle:8-jdk21 AS build
+FROM gradle:jdk-lts-and-current-resolute AS build
 
 WORKDIR /workspace
 
