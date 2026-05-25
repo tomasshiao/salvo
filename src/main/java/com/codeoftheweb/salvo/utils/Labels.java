@@ -35,6 +35,21 @@ public final class Labels {
     public static final String SHIPS_PLACED = "Ships placed. The dies are cast.";
     public static final String SALVOES_FIRED = "FIREEEEEEEE!";
 
+    // Global Exceptions
+    public static final String VALIDATION_ERROR_CODE = "validation_error";
+    public static final String MALFORMED_REQUEST_CODE = "malformed_request";
+    public static final String NOT_FOUND_CODE = "not_found";
+    public static final String CONFLICT_CODE = "conflict";
+    public static final String ACCESS_DENIED_CODE = "access_denied";
+    public static final String UNAUTHORIZED_CODE = "unauthorized";
+    public static final String INTERNAL_ERROR_CODE = "internal_error";
+    public static final String VALIDATION_ERROR_MSG = "Validation failed for one or more fields.";
+    public static final String MALFORMED_REQUEST_MSG = "Request body is missing or malformed.";
+    public static final String NOT_FOUND_MSG = "The requested resource was not found.";
+    public static final String CONFLICT_MSG = "The request could not be completed because of a conflict.";
+    public static final String ACCESS_DENIED_MSG = "Access denied.";
+    public static final String UNAUTHORIZED_MSG = "Authentication required.";
+    public static final String INTERNAL_ERROR_MSG = "An unexpected error occurred.";
 
     private Labels(){}
 }

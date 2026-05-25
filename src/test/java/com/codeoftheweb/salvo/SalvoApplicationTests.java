@@ -4,10 +4,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-public class SalvoApplicationTests {
+class SalvoApplicationTests {
 
 	@Test
-	public void contextLoads() {
+	void contextLoads() {
 		// Verifies the application context starts successfully.
 	}
 

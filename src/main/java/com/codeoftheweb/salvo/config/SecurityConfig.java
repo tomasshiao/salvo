@@ -22,6 +22,7 @@ import org.springframework.security.web.authentication.logout.HttpStatusReturnin
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.DispatcherType;
 
 import java.util.UUID;
 
@@ -99,10 +100,12 @@ public class SecurityConfig {
             "/api/login",
             "/api/games",
             "/api/players",
+            "/error",
             "/web/style/**",
             "/web/script/**",
             "/web/games.html"
         ).permitAll();
+        auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
         auth.anyRequest().denyAll();
     }
 

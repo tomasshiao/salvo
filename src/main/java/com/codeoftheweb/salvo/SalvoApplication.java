@@ -16,8 +16,10 @@ import com.codeoftheweb.salvo.repositories.ShipRepository;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.jmx.JmxAutoConfiguration;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import java.util.Arrays;
@@ -28,7 +30,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-@SpringBootApplication(scanBasePackages = "com.codeoftheweb.salvo")
+@ComponentScan(basePackages = {"com.codeoftheweb.salvo"})
+@SpringBootApplication(exclude = {JmxAutoConfiguration.class})
 public class SalvoApplication {
 
     public static void main(String[] args) {
@@ -46,7 +49,7 @@ public class SalvoApplication {
                                       ShipRepository shipRepository,
                                       SalvoRepository salvoRepository,
                                       ScoreRepository scoreRepository){
-        return(arg) -> {
+        return(String[] arg) -> {
 
             Player player1 = new Player("j.bauer@ctu.gov", passwordEncoder().encode("24"));
             Player player2 = new Player("c.obrian@ctu.gov", passwordEncoder().encode("42") );
