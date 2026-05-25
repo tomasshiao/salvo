@@ -19,7 +19,6 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.jmx.JmxAutoConfiguration;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.ComponentScan;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -31,8 +30,13 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-@ComponentScan(basePackages = {"com.codeoftheweb.salvo.controller", "com.codeoftheweb.salvo.config"})
-@SpringBootApplication(exclude = {JmxAutoConfiguration.class})
+@SpringBootApplication(
+    exclude = {JmxAutoConfiguration.class},
+    scanBasePackages = {
+        "com.codeoftheweb.salvo.controller",
+        "com.codeoftheweb.salvo.exception"
+    }
+)
 public class SalvoApplication {
 
     public static void main(String[] args) {
