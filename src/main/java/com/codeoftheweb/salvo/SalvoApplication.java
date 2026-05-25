@@ -22,15 +22,16 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.time.Instant;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-@ComponentScan(basePackages = {"com.codeoftheweb.salvo"})
+@ComponentScan(basePackages = {"com.codeoftheweb.salvo.controller", "com.codeoftheweb.salvo.config"})
 @SpringBootApplication(exclude = {JmxAutoConfiguration.class})
 public class SalvoApplication {
 
@@ -60,13 +61,9 @@ public class SalvoApplication {
             playerRepository.save(player3);
             playerRepository.save(player4);
 
-
-            Date date1 = new Date();
-            Date date2 = Date.from(date1.toInstant().plusSeconds(3600));
-            Date date3 = Date.from(date2.toInstant().plusSeconds(3600));
-            Game game1 = new Game(date1);
-            Game game2 = new Game(date2);
-            Game game3 = new Game(date3);
+            Game game1 = new Game(Instant.now());
+            Game game2 = new Game(Instant.now().plusSeconds(3600));
+            Game game3 = new Game(Instant.now().plusSeconds(7200));
             gameRepository.save(game1);
             gameRepository.save(game2);
             gameRepository.save(game3);

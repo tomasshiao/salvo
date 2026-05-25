@@ -8,7 +8,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 
 import java.time.Instant;
-import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -30,16 +29,16 @@ public class Game {
     public Game() {
     }
 
-    public Game(Date creationDate) {
-        this.creationDate = creationDate.toInstant();
+    public Game(Instant creationDate) {
+        this.creationDate = creationDate;
     }
 
     public Long getId() {
         return id;
     }
 
-    public Date getCreationDate() {
-        return Date.from(creationDate);
+    public Instant getCreationDate() {
+        return creationDate;
     }
 
     public Set<GamePlayer> getGamePlayers() {
